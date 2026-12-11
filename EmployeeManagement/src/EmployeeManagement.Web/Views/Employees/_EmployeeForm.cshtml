@@ -1,0 +1,122 @@
+@model EmployeeFormViewModel
+@{
+    var isEdit = Model.Id > 0;
+    var hasPhoto = !string.IsNullOrEmpty(Model.ExistingPhotoFileName);
+    var photoUrl = hasPhoto ? Url.Action("Photo", "Employees", new { id = Model.Id, v = Model.ExistingPhotoFileName }) : string.Empty;
+}
+
+<form id="employee-form" method="post" enctype="multipart/form-data"
+      asp-controller="Employees" asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)"
+      data-lookup-url="@Url.Action("Lookup", "Location")">
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="card mb-4">
+        <div class="card-header">Employee details</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="Name" class="form-control" maxlength="100" autocomplete="off" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="Email" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="Email" type="email" class="form-control" maxlength="256" autocomplete="off" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="DepartmentId" class="form-label"></label> <span class="text-danger">*</span>
+                    <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select">
+                        <option value="">-- Select department --</option>
+                    </select>
+                    <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">Location</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-3">
+                    <label asp-for="Pincode" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="Pincode" class="form-control" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="e.g. 400050" />
+                    <span asp-validation-for="Pincode" class="text-danger small"></span>
+                    <div id="pincode-status" class="form-text" role="status" aria-live="polite"></div>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label asp-for="LocationId" class="form-label"></label> <span class="text-danger">*</span>
+                    <select asp-for="LocationId" class="form-select">
+                        <option value="">-- Select city --</option>
+                        @foreach (var c in Model.CityOptions)
+                        {
+                            <option value="@c.Id" data-state="@c.State" data-country="@c.Country" selected="@(c.Id == Model.LocationId)">@c.City</option>
+                        }
+                    </select>
+                    <span asp-validation-for="LocationId" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label for="StateName" class="form-label">State</label>
+                    <input id="StateName" class="form-control" value="@Model.StateName" readonly tabindex="-1" placeholder="Auto-populated" />
+                </div>
+                <div class="col-12 col-md-3">
+                    <label for="CountryName" class="form-label">Country</label>
+                    <input id="CountryName" class="form-control" value="@Model.CountryName" readonly tabindex="-1" placeholder="Auto-populated" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">Profile photo</div>
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-4 align-items-start">
+                <img id="photo-preview" class="profile-photo @(hasPhoto ? "" : "d-none")" alt="Photo preview"
+                     src="@photoUrl" data-original="@photoUrl" />
+                <div id="photo-placeholder" class="profile-photo avatar-placeholder @(hasPhoto ? "d-none" : "")" aria-hidden="true"><i class="bi bi-person"></i></div>
+                <div class="flex-grow-1" style="min-width:260px">
+                    <input asp-for="Photo" type="file" class="form-control" accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+                    <div class="form-text">JPG, JPEG or PNG, maximum 2 MB. Choosing a new file replaces the current photo.</div>
+                    <span asp-validation-for="Photo" class="text-danger small"></span>
+                    <div id="photo-error" class="text-danger small"></div>
+                    <input type="hidden" asp-for="ExistingPhotoFileName" />
+                    @if (hasPhoto)
+                    {
+                        <div class="form-check mt-2">
+                            <input asp-for="RemovePhoto" class="form-check-input" />
+                            <label asp-for="RemovePhoto" class="form-check-label">Remove current photo</label>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Past experience</span>
+            <button type="button" id="add-experience" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg"></i> Add Experience</button>
+        </div>
+        <div class="card-body">
+            <p id="experience-empty" class="text-muted mb-0 @(Model.Experiences.Any() ? "d-none" : "")">No experience added. Use "Add Experience" to add a previous employer.</p>
+            <div id="experience-list">
+                @for (var i = 0; i < Model.Experiences.Count; i++)
+                {
+                    <partial name="_ExperienceRow" model="@(new ExperienceRowModel(i.ToString(), Model.Experiences[i]))" />
+                }
+            </div>
+        </div>
+    </div>
+
+    <template id="experience-template">
+        <partial name="_ExperienceRow" model="@(new ExperienceRowModel("__index__", new ExperienceViewModel()))" />
+    </template>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @(isEdit ? "Save changes" : "Create employee")</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>

@@ -1,0 +1,10 @@
+@model EmployeeFormViewModel
+@{
+    ViewData["Title"] = "Add Employee";
+}
+<h1 class="h3 mb-3">Add Employee</h1>
+<partial name="_EmployeeForm" model="Model" />
+
+@section Scripts {
+    <script src="~/js/employee-form.js" asp-append-version="true"></script>
+}

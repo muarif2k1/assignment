@@ -1,0 +1,46 @@
+@model ExperienceRowModel
+@{
+    var item = Model.Item;
+    var prefix = $"Experiences[{Model.Index}]";
+    string N(string field) => $"{prefix}.{field}";
+    string I(string field) => $"exp_{Model.Index}_{field}";
+}
+<div class="experience-row card card-body bg-body-tertiary mb-3">
+    <input type="hidden" name="@N("Id")" value="@item.Id" data-field="Id" />
+    <div class="row g-3">
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="@I("CompanyName")">Company Name <span class="text-danger">*</span></label>
+            <input class="form-control" type="text" maxlength="150" id="@I("CompanyName")" name="@N("CompanyName")" value="@item.CompanyName" data-field="CompanyName" />
+            <div class="invalid-feedback client-error"></div>
+            @Html.ValidationMessage(N("CompanyName"), new { @class = "text-danger small server-error" })
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="@I("Designation")">Designation <span class="text-danger">*</span></label>
+            <input class="form-control" type="text" maxlength="100" id="@I("Designation")" name="@N("Designation")" value="@item.Designation" data-field="Designation" />
+            <div class="invalid-feedback client-error"></div>
+            @Html.ValidationMessage(N("Designation"), new { @class = "text-danger small server-error" })
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="@I("StartDate")">Start Date <span class="text-danger">*</span></label>
+            <input class="form-control" type="date" id="@I("StartDate")" name="@N("StartDate")" value="@(item.StartDate?.ToString("yyyy-MM-dd"))" data-field="StartDate" />
+            <div class="invalid-feedback client-error"></div>
+            @Html.ValidationMessage(N("StartDate"), new { @class = "text-danger small server-error" })
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label" for="@I("EndDate")">End Date</label>
+            <input class="form-control" type="date" id="@I("EndDate")" name="@N("EndDate")" value="@(item.EndDate?.ToString("yyyy-MM-dd"))" data-field="EndDate" />
+            <div class="form-text">Leave empty if current.</div>
+            <div class="invalid-feedback client-error"></div>
+            @Html.ValidationMessage(N("EndDate"), new { @class = "text-danger small server-error" })
+        </div>
+        <div class="col-12 col-md-6">
+            <label class="form-label" for="@I("JobDescription")">Job Description <span class="text-danger">*</span></label>
+            <textarea class="form-control" rows="2" maxlength="1000" id="@I("JobDescription")" name="@N("JobDescription")" data-field="JobDescription">@item.JobDescription</textarea>
+            <div class="invalid-feedback client-error"></div>
+            @Html.ValidationMessage(N("JobDescription"), new { @class = "text-danger small server-error" })
+        </div>
+    </div>
+    <div class="text-end mt-2">
+        <button type="button" class="btn btn-sm btn-outline-danger remove-experience"><i class="bi bi-trash"></i> Remove Experience</button>
+    </div>
+</div>

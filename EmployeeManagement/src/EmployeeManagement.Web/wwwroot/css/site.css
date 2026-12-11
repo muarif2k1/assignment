@@ -1,0 +1,46 @@
+.avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-placeholder {
+    background: #dee2e6;
+    color: #495057;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-photo {
+    width: 140px;
+    height: 140px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid #dee2e6;
+    background: #f8f9fa;
+}
+
+.profile-photo.avatar-placeholder {
+    font-size: 3rem;
+}
+
+.text-pre-wrap {
+    white-space: pre-wrap;
+}
+
+.experience-row .server-error:empty {
+    display: none;
+}
+
+@media (max-width: 575.98px) {
+    .profile-photo {
+        width: 110px;
+        height: 110px;
+    }
+}

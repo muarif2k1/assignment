@@ -1,0 +1,39 @@
+## .NET build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+publish/
+*.dll
+*.pdb
+
+## Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.csproj.user
+launchSettings.local.json
+
+## Test output
+TestResults/
+*.trx
+coverage/
+*.coverage
+
+## Runtime data (uploaded photos, generated .eml files) - never commit
+**/App_Data/
+
+## Secrets / local config
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+*.pfx
+.env
+
+## OS files
+.DS_Store
+Thumbs.db
